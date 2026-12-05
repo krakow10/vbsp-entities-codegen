@@ -201,7 +201,10 @@ impl EntityPropertyType {
                     syn::parse_quote!(r#type)
                 } else {
                     attrs.push(syn::parse_quote!(#[serde(rename = #name)]));
-                    let new_name = name.replace('.', "_");
+                    let mut new_name = name.replace('.', "_").replace('#', "_");
+                    if new_name.chars().next().unwrap().is_numeric() {
+                        new_name = format!("_{new_name}");
+                    }
                     syn::Ident::new(&new_name, proc_macro2::Span::call_site())
                 }
             }
